@@ -414,18 +414,6 @@ def _wording(text: str, rules: tuple[str, ...], instead: str = "what actually ha
         if found:
             phrases += found
             improvements.append(f"Replace {_quote(found)} with {instead}.")
-    if "obligations" in rules:
-        found = sorted(_distinct(_OBLIGATIONS, text))
-        if found:
-            phrases += found
-            improvements.append(f"{_quote(found)} {'restate' if len(found) > 1 else 'restates'} the requirement; "
-                                "describe what enforces it and what happens today.")
-    if "weak_actions" in rules:
-        found = sorted(_distinct(_WEAK_ACTIONS, text))
-        if found:
-            phrases += found
-            improvements.append(f"{_quote(found)} {'make' if len(found) > 1 else 'makes'} the action optional; "
-                                "state the action to take.")
     if "examples" in rules:
         found = _open_examples(text)
         if found:
