@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 
 from .text import (
-    Improvements, _distinct, _finish, _policy_intent, _term_words, _terms, commitments, requirement_coverage,
+    Improvements, _distinct, _finish, _policy_intent, _term_words, commitments, requirement_coverage,
     requirement_parts,
 )
 from .models import Assessment, CriterionResult, Statement

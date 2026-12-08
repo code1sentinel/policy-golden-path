@@ -150,4 +150,4 @@ def from_reply(clause_id: str, reply: str, model: str = "") -> list[dict]:
                          "source_type": "clause", "risk_ids": []})
     if not controls:
         raise ValueError("the AI returned no control statements")
-    return [{"id": cid, **c} for cid, c in zip(_control_ids(id_base, len(controls)), controls)]
+    return [{"id": cid, **c} for cid, c in zip(_control_ids(id_base, len(controls)), controls, strict=True)]

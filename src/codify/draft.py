@@ -117,7 +117,7 @@ _MODAL = re.compile(
 )
 _PRESENT = re.compile(r"^(?P<subj>.*?)\s+(is|are)\s+(?P<pred>(\w+ly\s+)?\w+(ed|en)\b.*)$", re.I)
 _PHRASAL = {"back", "carry", "log", "sign", "shut", "lock", "set", "wipe", "clean", "write", "lay", "check", "switch",
-            "turn", "roll", "patch", "close", "lock"}
+            "turn", "roll", "patch", "close"}
 _APPROVAL = {"approve", "authorise", "authorize", "sign", "endorse", "accept", "sign off"}
 
 # --- Tools ---------------------------------------------------------------------------------------

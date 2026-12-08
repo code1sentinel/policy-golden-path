@@ -191,6 +191,10 @@ def _norm(header: str) -> str:
     return "_".join(header.strip().lower().replace("-", " ").replace("_", " ").split())
 
 
+def _cell(row: list[str], index: int | None) -> str:
+    return row[index].strip() if index is not None and index < len(row) else ""
+
+
 def parse_rows(rows: list[list[str]], title: str = "") -> Policy:
     """One clause per row, with a clause text column and, optionally, clause id and section columns."""
     if not rows:
@@ -204,12 +208,11 @@ def parse_rows(rows: list[list[str]], title: str = "") -> Policy:
     section_col = next((header.index(c) for c in _SECTION_COLUMNS if c in header), None)
     policy = Policy(title=title)
     for n, row in enumerate(rows[1:], start=1):
-        cell = lambda i: row[i].strip() if i is not None and i < len(row) else ""  # noqa: E731
-        text = cell(text_col)
+        text = _cell(row, text_col)
         if not text:
             continue
-        cid = cell(id_col) or f"row-{n}"
-        section = cell(section_col)
+        cid = _cell(row, id_col) or f"row-{n}"
+        section = _cell(row, section_col)
         policy.clauses.append(Clause(cid, text, section=cid.split(".")[0] if "." in cid else "", heading=section))
     if not policy.clauses:
         raise ValueError("the table has no clause text")

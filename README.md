@@ -289,6 +289,9 @@ ruff check src tests scripts
 mypy src
 ```
 
+Ruff selects E, F, W, B, and PGH. Do not add F821 (undefined name) to
+`per-file-ignores`; `tests/test_lint_config.py` fails if it comes back.
+
 The browser tests in `tests/e2e` drive the web app in Chromium, with the AI
 providers faked; they are skipped unless Playwright is installed:
 

@@ -123,7 +123,7 @@ def sort_clauses(clauses: list[Clause]) -> list[Sorted]:
     """Types for every clause, with requirements that repeat an earlier requirement marked as duplicates."""
     results = [sort_clause(c) for c in clauses]
     seen: list[Clause] = []
-    for clause, result in zip(clauses, results):
+    for clause, result in zip(clauses, results, strict=True):
         if result.type != REQUIREMENT:
             continue
         original = next((e for e in seen if _repeats(clause.text, e.text)), None)

@@ -59,7 +59,7 @@ def new_project(policy: Policy, source: str = "") -> dict:
     """Sort the policy's clauses and draft control statements for its requirements."""
     sorted_ = sort_clauses(policy.clauses)
     clauses, controls = [], []
-    for clause, result in zip(policy.clauses, sorted_):
+    for clause, result in zip(policy.clauses, sorted_, strict=True):
         clauses.append({"id": clause.id, "text": clause.text, "section": clause.section, "heading": clause.heading,
                         "type": result.type, "reason": result.reason, "duplicate_of": result.duplicate_of})
         if result.type == REQUIREMENT and not result.duplicate_of:
@@ -93,7 +93,7 @@ def draft_controls(clause_id: str, text: str) -> list[dict]:
     return [{"id": cid, "clause": clause_id, "text": d.text, "guidance": d.guidance, "risk": "", "who": d.who,
              "notes": d.notes, "status": "draft", "origin": "rules", "source_type": "clause",
              "risk_ids": []}
-            for cid, d in zip(_control_ids(clause_id, len(drafts)), drafts)]
+            for cid, d in zip(_control_ids(clause_id, len(drafts)), drafts, strict=True)]
 
 
 def summary(project: dict) -> dict:

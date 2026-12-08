@@ -10,6 +10,16 @@ There are no release tags; version numbers match `src/codify/__init__.py`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Wording checks no longer contain dead branches that named `_OBLIGATIONS`
+  and `_WEAK_ACTIONS` (never defined). Ruff no longer ignores F821 per
+  file, mypy no longer disables `name-defined`, and a test fails if F821
+  returns to `per-file-ignores`. Ruff now also selects bugbear (`B`) and
+  pygrep-hooks (`PGH`).
+- CI e2e jobs run on `ubuntu-24.04`. Playwright 1.56 cannot install
+  Chromium on GitHub's `ubuntu-latest` (26.04).
+
 ### Changed
 
 - Step 3 is **Policy as code (Rego)**: a review summary (counts, coverage,
