@@ -26,7 +26,8 @@ jobs:
 
   e2e:
     # The web app in a real browser: as codify-web serves it, and as the browser-only site (Pyodide).
-    runs-on: ubuntu-latest
+    # Playwright 1.56 has no Chromium build for Ubuntu 26.04 (ubuntu-latest as of late 2026).
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

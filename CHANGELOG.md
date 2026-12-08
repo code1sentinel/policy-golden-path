@@ -17,6 +17,8 @@ There are no release tags; version numbers match `src/codify/__init__.py`.
   file, mypy no longer disables `name-defined`, and a test fails if F821
   returns to `per-file-ignores`. Ruff now also selects bugbear (`B`) and
   pygrep-hooks (`PGH`).
+- CI e2e jobs run on `ubuntu-24.04`. Playwright 1.56 cannot install
+  Chromium on GitHub's `ubuntu-latest` (26.04).
 
 ### Changed
 
