@@ -22,6 +22,13 @@ There are no release tags; version numbers match `src/codify/__init__.py`.
 
 ### Changed
 
+- Dev and CI dependency floors: `pytest>=9.1.1`, `openpyxl>=3.1.5`,
+  `pip-audit>=2.10.1`, and `setuptools>=84.0.0`. GitHub Actions
+  `checkout` v7, `setup-python` v6, `upload-pages-artifact` v5, and
+  `deploy-pages` v5. Pages upload sets `include-hidden-files` so the
+  site's `.nojekyll` is still in the artifact. e2e stays on
+  `ubuntu-24.04`.
+
 - Step 3 is **Policy as code (Rego)**: a review summary (counts, coverage,
   Edit back to Risk Entry / Policy Clause / Control statements), the
   existing **Generate Rego starter** section, and a read-only OSCAL JSON
