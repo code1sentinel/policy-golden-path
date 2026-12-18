@@ -22,6 +22,14 @@ There are no release tags; version numbers match `src/codify/__init__.py`.
 
 ### Changed
 
+- Tooling floors: `ruff>=0.17.6` (was `>=0.6`) and `setuptools>=84.2.1`
+  (was `>=84.0.0`). Dependabot pip updates use `increase-if-necessary`
+  and one group, so an open `>=` floor that already allows the new
+  release does not open a pull request. There is no lockfile to bump.
+  Exact pins such as Playwright still move. GitHub Actions updates stay
+  on the default strategy, grouped into one weekly pull request. Each
+  ecosystem is capped at five open version-update pull requests.
+
 - Dev and CI dependency floors: `pytest>=9.1.1`, `openpyxl>=3.1.5`,
   `pip-audit>=2.10.1`, and `setuptools>=84.0.0`. GitHub Actions
   `checkout` v7, `setup-python` v6, `upload-pages-artifact` v5, and
