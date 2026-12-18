@@ -1,10 +1,39 @@
 version: 2
 updates:
+  # pyproject.toml uses open ">=" floors and this repo has no lockfile.
+  # Dependabot's default for an unpublished app is "increase", which
+  # rewrites every floor to the newest release once a week even when the
+  # range already allows that release (the #52 / #53 churn).
+  # "increase-if-necessary" leaves a requirement unchanged when the new
+  # release already satisfies it, and still advances exact pins such as
+  # playwright==1.56.0. "widen" would also leave an unbounded ">=" alone,
+  # but it is the wrong tool here: there is no upper bound to relax.
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    versioning-strategy: increase-if-necessary
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  # Workflows pin actions to a major tag (@v7). Those bumps are real
+  # upgrades, so this ecosystem keeps the default strategy. Group them
+  # so one weekly pull request covers every action instead of one PR each.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"
