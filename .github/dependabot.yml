@@ -6,7 +6,7 @@ updates:
   # range already allows that release (the #52 / #53 churn).
   # "increase-if-necessary" leaves a requirement unchanged when the new
   # release already satisfies it, and still advances exact pins such as
-  # playwright==1.56.0. "widen" would also leave an unbounded ">=" alone,
+  # playwright==1.66.0. "widen" would also leave an unbounded ">=" alone,
   # but it is the wrong tool here: there is no upper bound to relax.
   - package-ecosystem: pip
     directory: /

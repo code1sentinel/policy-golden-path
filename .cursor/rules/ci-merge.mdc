@@ -19,6 +19,7 @@ Required gates in [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
 | `security` | `pip-audit` and `gitleaks` |
 
 Pages deploy (`.github/workflows/pages.yml`) runs on `main` only.
+`tests/test_workflows.py` still parses that workflow on every pull request.
 
 Review against [`.github/pull_request_template.md`](../../.github/pull_request_template.md)
 and the `code-review` skill: linked issue, what/why, tests, acceptance
