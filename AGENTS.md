@@ -29,7 +29,7 @@ pip-audit --skip-editable           # clean venv or CI; do not audit the system 
 gitleaks detect --source . --redact --config .gitleaks.toml
 ```
 
-OSCAL schema (CI job `oscal-schema`; Node 20 + a network fetch of the schema):
+OSCAL schema (CI job `oscal-schema`; Node 26 LTS + a network fetch of the schema):
 
 ```bash
 mkdir -p out

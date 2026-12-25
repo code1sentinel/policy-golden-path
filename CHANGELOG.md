@@ -22,6 +22,19 @@ There are no release tags; version numbers match `src/codify/__init__.py`.
 
 ### Changed
 
+- GitHub Actions `setup-python` v7 and `setup-node` v7. The OSCAL schema
+  job uses Node 26 (Active LTS); Node 20 is end-of-life. `pages.yml` still
+  deploys only on push to `main`. `tests/test_workflows.py` parses both
+  workflows on every pull request, checks they share the Pyodide site
+  build, and fails if Node leaves the supported LTS set or `pages.yml`
+  starts deploying from pull requests.
+- Playwright exact pin `playwright==1.66.0` (was `==1.56.0`). The pin
+  stays exact because each Playwright release needs matching Chromium
+  binaries from `python -m playwright install chromium`. A `>=` floor
+  would let CI install a library that does not match a previously
+  installed browser. `tests/test_workflows.py` fails if the pin is
+  loosened.
+
 - Tooling floors: `ruff>=0.17.6` (was `>=0.6`) and `setuptools>=84.2.1`
   (was `>=84.0.0`). Dependabot pip updates use `increase-if-necessary`
   and one group, so an open `>=` floor that already allows the new

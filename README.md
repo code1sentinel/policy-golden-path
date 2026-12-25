@@ -311,7 +311,9 @@ action-first and tool-free.
 ### The online site
 
 `.github/workflows/pages.yml` builds and publishes the site to GitHub Pages on
-every push to `main`. To build it locally:
+every push to `main`. Pull requests do not run that workflow.
+`tests/test_workflows.py` still parses `pages.yml` in CI and checks that it
+shares the Pyodide site build with `ci.yml`. To build it locally:
 
 ```
 npm pack pyodide@314.0.7 && tar xzf pyodide-314.0.7.tgz
