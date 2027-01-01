@@ -2,7 +2,9 @@
 
 pages.yml runs only on push to main, so a pull request never executes it.
 These tests parse the workflow files and the Playwright pin so a pages.yml
-edit, an EOL Node pin, or a loosened Playwright range fails `pytest`.
+edit, an EOL Node pin, a loosened Playwright range, a skipped Chromium
+install, or a Playwright version hardcoded outside `pyproject.toml` fails
+`pytest`.
 """
 
 from __future__ import annotations
@@ -23,7 +25,11 @@ SUPPORTED_NODE_LTS = frozenset({"22", "24", "26"})
 SITE_BUILD = "python scripts/build_site.py --pyodide package --out site"
 PYODIDE_PACK = 'npm pack "pyodide@${PYODIDE_VERSION}"'
 PLAYWRIGHT_PIN = re.compile(r'"playwright==(\d+\.\d+\.\d+)"')
+PLAYWRIGHT_VERSION = re.compile(r"\d+\.\d+\.\d+")
+PLAYWRIGHT_INSTALL = re.compile(r"python -m playwright install\b.*\bchromium\b")
+E2E_EXTRA_INSTALL = 'pip install -e ".[e2e]"'
 ACTION_USES = re.compile(r"uses:\s+(actions/[\w-]+)@(v\d+)")
+CACHE_USES = re.compile(r"^(actions/cache(?:/restore|/save)?@)")
 
 
 def _load_workflow(path: Path) -> dict:
@@ -107,15 +113,86 @@ def test_setup_actions_match_across_workflows_and_use_supported_node():
         )
 
 
-def test_playwright_is_an_exact_pin_for_matching_chromium_binaries():
+def _playwright_pin() -> str:
     text = PYPROJECT.read_text(encoding="utf-8")
     match = PLAYWRIGHT_PIN.search(text)
     assert match, (
         "playwright must stay an exact == pin: each release needs matching "
         "Chromium binaries from `python -m playwright install chromium`"
     )
+    return match.group(1)
+
+
+def _job_run_commands(job: dict) -> list[str]:
+    commands: list[str] = []
+    for step in job.get("steps", []):
+        run = step.get("run")
+        if isinstance(run, str):
+            commands.append(run)
+    return commands
+
+
+def _workflow_files() -> list[Path]:
+    return sorted(WORKFLOWS.glob("*.yml")) + sorted(WORKFLOWS.glob("*.yaml"))
+
+
+def test_playwright_is_an_exact_pin_for_matching_chromium_binaries():
+    text = PYPROJECT.read_text(encoding="utf-8")
+    _playwright_pin()
     assert "playwright>=" not in text
     # The pin is deliberate; the comment next to it is what reviewers read.
     e2e_line = next(line for line in text.splitlines() if "playwright==" in line)
     assert "exact pin" in e2e_line.lower()
     assert "chromium" in e2e_line.lower()
+
+
+def test_ci_e2e_installs_chromium_after_the_pyproject_playwright_pin():
+    """CI must install the browser that belongs to the pyproject pin.
+
+    `pip install -e ".[e2e]"` is what selects Playwright. The next Chromium
+    install then downloads the matching revision. A cache key or any other
+    workflow line that hardcodes a Playwright version can drift from that pin.
+    """
+    pin = _playwright_pin()
+    ci = _load_workflow(CI_YML)
+    e2e = ci["jobs"]["e2e"]
+    runs = _job_run_commands(e2e)
+    extra_idx = next((i for i, run in enumerate(runs) if E2E_EXTRA_INSTALL in run), None)
+    chromium_idx = next((i for i, run in enumerate(runs) if PLAYWRIGHT_INSTALL.search(run)), None)
+    assert extra_idx is not None, 'e2e job must run pip install -e ".[e2e]" so the pin is what pip installs'
+    assert chromium_idx is not None, (
+        "e2e job must run `python -m playwright install ... chromium` after the pin is installed"
+    )
+    assert chromium_idx > extra_idx, "Chromium must be installed after the Playwright pin is installed"
+
+    for path in _workflow_files():
+        text = path.read_text(encoding="utf-8")
+        for line in text.splitlines():
+            lowered = line.lower()
+            if "playwright" not in lowered and "chromium" not in lowered and "ms-playwright" not in lowered:
+                continue
+            versions = PLAYWRIGHT_VERSION.findall(line)
+            assert not versions, (
+                f"{path.name} hardcodes Playwright/Chromium version {versions} on {line.strip()!r}; "
+                "derive the browser from the pyproject.toml pin"
+            )
+
+        data = _load_workflow(path)
+        for job in data.get("jobs", {}).values():
+            if not isinstance(job, dict):
+                continue
+            for step in job.get("steps", []):
+                uses = str(step.get("uses", ""))
+                if not CACHE_USES.match(uses):
+                    continue
+                cache_with = step.get("with") or {}
+                blob = " ".join(str(value) for value in cache_with.values()).lower()
+                if "playwright" not in blob and "chromium" not in blob and "ms-playwright" not in blob:
+                    continue
+                key = str(cache_with.get("key", ""))
+                assert "pyproject.toml" in key, (
+                    f"{path.name} Playwright browser cache key must hash pyproject.toml, got {key!r}"
+                )
+                assert pin not in key, (
+                    f"{path.name} Playwright browser cache key hardcodes {pin}; hash pyproject.toml instead"
+                )

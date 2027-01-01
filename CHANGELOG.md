@@ -22,6 +22,14 @@ There are no release tags; version numbers match `src/codify/__init__.py`.
 
 ### Changed
 
+- Playwright exact pin `playwright==1.66.1` (was `==1.66.0`). The pin
+  stays exact because each Playwright release needs matching Chromium
+  binaries. CI still installs Chromium with
+  `python -m playwright install --with-deps chromium` after
+  `pip install -e ".[e2e]"`, so the browser matches the pin. There is no
+  browser cache key. `tests/test_workflows.py` fails if the e2e job skips
+  that Chromium install, or if a workflow hardcodes a Playwright version
+  or cache key that is not derived from `pyproject.toml`.
 - GitHub Actions `setup-python` v7 and `setup-node` v7. The OSCAL schema
   job uses Node 26 (Active LTS); Node 20 is end-of-life. `pages.yml` still
   deploys only on push to `main`. `tests/test_workflows.py` parses both
