@@ -24,7 +24,7 @@ dev = [
     "mypy>=1.11",
     "pip-audit>=2.10.1",
 ]
-e2e = ["pytest>=9.1.1", "playwright==1.66.0"]  # exact pin: each Playwright release needs matching Chromium binaries
+e2e = ["pytest>=9.1.1", "playwright==1.66.1"]  # exact pin: each Playwright release needs matching Chromium binaries
 
 [project.scripts]
 codify = "codify.cli:main"

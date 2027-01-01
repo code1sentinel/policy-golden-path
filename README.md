@@ -313,7 +313,10 @@ action-first and tool-free.
 `.github/workflows/pages.yml` builds and publishes the site to GitHub Pages on
 every push to `main`. Pull requests do not run that workflow.
 `tests/test_workflows.py` still parses `pages.yml` in CI and checks that it
-shares the Pyodide site build with `ci.yml`. To build it locally:
+shares the Pyodide site build with `ci.yml`. The same file checks that the
+e2e job installs Chromium after the exact Playwright pin in `pyproject.toml`,
+and fails if a workflow hardcodes a Playwright version or cache key. To build
+it locally:
 
 ```
 npm pack pyodide@314.0.7 && tar xzf pyodide-314.0.7.tgz
